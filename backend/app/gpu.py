@@ -219,8 +219,8 @@ class NvidiaFluxGPU:
             "prompt": clean_prompt,
             "width": nw,
             "height": nh,
-            "steps": 50,
-            "cfg_scale": 3.5,
+            "steps": int(os.environ.get("FLUX_STEPS", "30")),
+            "cfg_scale": float(os.environ.get("FLUX_CFG_SCALE", "3.5")),
         }
         if seed is not None:
             payload["seed"] = int(seed) % (2**31 - 1)
@@ -281,8 +281,8 @@ class NvidiaFluxGPU:
             "prompt": clean_prompt,
             "width": nw,
             "height": nh,
-            "steps": 50,
-            "cfg_scale": 3.5,
+            "steps": int(os.environ.get("FLUX_STEPS", "30")),
+            "cfg_scale": float(os.environ.get("FLUX_CFG_SCALE", "3.5")),
         }
         if seed is not None:
             payload["seed"] = int(seed) % (2**31 - 1)

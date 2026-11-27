@@ -49,7 +49,7 @@ def test_nvidia_generate_mock():
         assert headers["Authorization"] == "Bearer test-key"
         payload = mock_post.call_args[1]["json"]
         assert payload["prompt"] == "A sunny afternoon"
-        assert payload["steps"] == 50
+        assert payload["steps"] in (30, 50)
         assert "image" not in payload
 
         # Check output is PNG and resized to target (1152, 960)

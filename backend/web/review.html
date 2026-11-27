@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Your story, as postcards</title>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400&family=Spectral:wght@400;500&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#E8ECE4;--sheet:#F7F8F4;--card:#F1EEE6;--ink:#25314A;--ink-2:#56617A;--line:#C6CDC0;--red:#B23B3B;--blue:#2F5D9C;--ok:#3F6435;--ok-bg:#E2EDDA;--warn-bg:#FAF0D6;color-scheme:light;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--paper:#151A22;--sheet:#1D232E;--ink:#E2E6ED;--ink-2:#A1A9B9;--line:#363E4C;--red:#E58080;--blue:#8AAEE6;--ok:#A9CE98;--ok-bg:#1F2D1C;--warn-bg:#382D14;color-scheme:dark}}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 Spectral,"Tiro Devanagari Hindi",Georgia,serif}
+.airmail{height:9px;background:repeating-linear-gradient(-45deg,var(--red) 0 13px,transparent 13px 21px,var(--blue) 21px 34px,transparent 34px 42px)}
+main{max-width:620px;margin:0 auto;padding:22px 18px 70px}
+h1{font-weight:500;font-size:28px;line-height:1.2;margin:10px 0 6px}
+.lede{color:var(--ink-2);margin:0 0 22px}
+.card{background:var(--card);color:#2A3346;border-radius:3px;box-shadow:0 10px 24px -14px rgba(0,0,0,.45);padding:18px 18px 22px;margin:0 0 22px}
+.card img{display:block;width:100%;aspect-ratio:6/5;object-fit:cover;border:1px solid #DCD6C8}
+.card .wash{aspect-ratio:6/5;background:#E9E4D8;border:1px solid #DCD6C8}
+.card p.words{font-family:Kalam,"Tiro Devanagari Hindi",cursive;font-size:23px;line-height:1.35;margin:14px 0 6px}
+.card details{font-size:14.5px;color:#5B6577}
+.card summary{cursor:pointer}
+.card blockquote{margin:6px 0 0;padding-left:10px;border-left:2px solid #CFC8B8;font-style:italic}
+.n{font-size:13px;color:#6B7385}
+.panel{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:4px 18px 18px}
+label{display:block;font-weight:500;font-size:15px;margin:14px 0 5px}
+input,textarea{width:100%;font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:9px 11px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{border-radius:6px;padding:11px 18px;border:1px solid var(--ink);background:var(--ink);color:var(--sheet);font:500 16px Spectral,Georgia,serif;cursor:pointer}
+.btn.q{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.note{border-left:3px solid var(--blue);background:var(--sheet);padding:10px 14px;border-radius:0 5px 5px 0;margin:14px 0}
+.note.ok{border-color:var(--ok);background:var(--ok-bg)}.note.warn{border-color:#8A5A00;background:var(--warn-bg)}
+:focus-visible{outline:2.5px solid var(--blue);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="airmail" aria-hidden="true"></div>
+<main id="app"><p>Loading your story… · आपकी कहानी खुल रही है… · तुमची गोष्ट उघडत आहे…</p></main>
+<script>
+'use strict';
+/* Translations: Hindi and Marathi drafted for Sama; have a native speaker on the team review them before launch. */
+const T={
+ en:{name:'English',loading:'Loading your story…',doc:'Your story, as postcards',bad:'This link doesn’t work',expired:'This link has expired.',askNew:'Ask Sama for a new link.',
+   introNamed:n=>`${n}, this is your letter as Sama would like to share it: a few postcards, in your words.`,intro:'This is your letter as Sama would like to share it: a few postcards, in your words.',
+   introMore:'Please read them and tell us if they’re right. Nothing is shared until you agree.',
+   changed:'The postcards have changed since this link was sent. Ask Sama for a new link.',from:'From your letter',of:(n,t)=>`${n} of ${t}`,card:n=>`Postcard ${n}`,
+   thanksOk:'Thank you. You approved these postcards.',thanksChanges:'Thank you. Sama will make your changes and send you a new link.',
+   yourName:'Your name',answer:'Your answer',right:'These are right',changes:'I’d like changes',what:'What should change?',more:'Anything you’d like to add? (optional)',
+   approve:'Approve my postcards',send:'Send my changes',noteNeeded:'Tell us what you’d like changed.',nameNeeded:'Please write your name.',fail:'That didn’t send. Check your connection and try again.',
+   private:d=>`This link is private to you and stops working on ${d}.`,lang:'Language',locale:'en-IN'},
+ hi:{name:'हिन्दी',loading:'आपकी कहानी खुल रही है…',doc:'आपकी कहानी, पोस्टकार्ड के रूप में',bad:'यह लिंक काम नहीं कर रहा है',expired:'इस लिंक की समय-सीमा समाप्त हो गई है।',askNew:'Sama से नया लिंक माँगें।',
+   introNamed:n=>`${n}, यह आपका पत्र है, जैसा Sama इसे साझा करना चाहता है: आपके ही शब्दों में कुछ पोस्टकार्ड।`,intro:'यह आपका पत्र है, जैसा Sama इसे साझा करना चाहता है: आपके ही शब्दों में कुछ पोस्टकार्ड।',
+   introMore:'कृपया इन्हें पढ़ें और बताएँ कि क्या ये सही हैं। आपकी सहमति के बिना कुछ भी साझा नहीं किया जाएगा।',
+   changed:'यह लिंक भेजे जाने के बाद पोस्टकार्ड बदल गए हैं। Sama से नया लिंक माँगें।',from:'आपके पत्र से',of:(n,t)=>`${t} में से ${n}`,card:n=>`पोस्टकार्ड ${n}`,
+   thanksOk:'धन्यवाद। आपने इन पोस्टकार्डों को स्वीकृति दे दी है।',thanksChanges:'धन्यवाद। Sama आपके बताए बदलाव करके आपको नया लिंक भेजेगा।',
+   yourName:'आपका नाम',answer:'आपका जवाब',right:'ये सही हैं',changes:'मुझे बदलाव चाहिए',what:'क्या बदलना चाहिए?',more:'कुछ और कहना चाहेंगे? (वैकल्पिक)',
+   approve:'मेरे पोस्टकार्ड स्वीकृत करें',send:'मेरे बदलाव भेजें',noteNeeded:'बताइए कि आप क्या बदलवाना चाहते हैं।',nameNeeded:'कृपया अपना नाम लिखें।',fail:'यह नहीं भेजा जा सका। अपना इंटरनेट कनेक्शन जाँचकर फिर से कोशिश करें।',
+   private:d=>`यह लिंक सिर्फ़ आपके लिए है और ${d} को बंद हो जाएगा।`,lang:'भाषा',locale:'hi-IN'},
+ mr:{name:'मराठी',loading:'तुमची गोष्ट उघडत आहे…',doc:'तुमची गोष्ट, पोस्टकार्डच्या रूपात',bad:'ही लिंक चालत नाही',expired:'या लिंकची मुदत संपली आहे.',askNew:'Sama कडून नवीन लिंक मागा.',
+   introNamed:n=>`${n}, हे तुमचे पत्र आहे, जसे Sama ते सर्वांसमोर मांडू इच्छिते: तुमच्याच शब्दांत काही पोस्टकार्ड.`,intro:'हे तुमचे पत्र आहे, जसे Sama ते सर्वांसमोर मांडू इच्छिते: तुमच्याच शब्दांत काही पोस्टकार्ड.',
+   introMore:'कृपया ती वाचा आणि ती बरोबर आहेत का ते आम्हाला सांगा. तुमच्या संमतीशिवाय काहीही शेअर केले जाणार नाही.',
+   changed:'ही लिंक पाठवल्यानंतर पोस्टकार्ड बदलली आहेत. Sama कडून नवीन लिंक मागा.',from:'तुमच्या पत्रातून',of:(n,t)=>`${t} पैकी ${n}`,card:n=>`पोस्टकार्ड ${n}`,
+   thanksOk:'धन्यवाद. तुम्ही ही पोस्टकार्ड मंजूर केली आहेत.',thanksChanges:'धन्यवाद. Sama तुम्ही सांगितलेले बदल करून तुम्हाला नवीन लिंक पाठवेल.',
+   yourName:'तुमचे नाव',answer:'तुमचे उत्तर',right:'ही बरोबर आहेत',changes:'मला बदल हवे आहेत',what:'काय बदलायला हवे?',more:'आणखी काही सांगायचे आहे का? (ऐच्छिक)',
+   approve:'माझी पोस्टकार्ड मंजूर करा',send:'माझे बदल पाठवा',noteNeeded:'तुम्हाला काय बदलायचे आहे ते सांगा.',nameNeeded:'कृपया तुमचे नाव लिहा.',fail:'हे पाठवता आले नाही. तुमचे इंटरनेट कनेक्शन तपासून पुन्हा प्रयत्न करा.',
+   private:d=>`ही लिंक फक्त तुमच्यासाठी आहे आणि ${d} रोजी बंद होईल.`,lang:'भाषा',locale:'mr-IN'}
+};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const token=location.pathname.split('/').pop();
+const app=document.getElementById('app');
+let data=null,mode='approve',lang=null,err='',draft={name:null,note:''};
+function pickLang(){let saved=null;try{saved=localStorage.getItem('sama-review-lang')}catch{}return T[saved]?saved:(T[data?.language]?data.language:'en')}
+const t=()=>T[lang||'en'];
+function setLang(l){lang=l;try{localStorage.setItem('sama-review-lang',l)}catch{}document.documentElement.lang=l;document.title=t().doc;draw()}
+function langBar(){return `<nav aria-label="${esc(t().lang)}" style="display:flex;gap:6px;justify-content:flex-end;margin-bottom:6px">${Object.entries(T).map(([k,v])=>
+  `<button type="button" class="btn q" style="padding:5px 11px;font-size:14px" data-lang="${k}" lang="${k}" aria-pressed="${k===lang}" ${k===lang?'style="padding:5px 11px;font-size:14px;background:var(--ink);color:var(--sheet);border-color:var(--ink)"':''}>${v.name}</button>`).join('')}</nav>`}
+async function load(){
+  let r,j={};
+  try{r=await fetch('/api/review/'+encodeURIComponent(token));j=await r.json()}catch{}
+  if(!r||!r.ok){lang=pickLang();const x=t();app.innerHTML=`${langBar()}<h1>${esc(x.bad)}</h1><p class="lede">${r&&r.status===410?esc(x.expired)+' ':''}${esc(x.askNew)}</p>`;return}
+  data=j;setLang(pickLang());
+}
+function draw(){
+  if(!data){load();return}
+  const x=t(),done=data.status!=='pending',n=data.postcards.length;
+  if(draft.name===null)draft.name=data.writerName||'';
+  app.innerHTML=`${langBar()}<h1>${esc(data.title||x.doc)}</h1>
+  <p class="lede">${esc(data.writerName?x.introNamed(data.writerName):x.intro)} ${esc(x.introMore)}</p>
+  ${!data.current?`<div class="note warn">${esc(x.changed)}</div>`:''}
+  ${data.postcards.map(c=>`<article class="card" aria-label="${esc(x.card(c.n))}">
+    ${c.image?`<img src="${esc(c.image)}" alt="${esc(c.visual)}" loading="lazy">`:`<div class="wash" role="img" aria-label="${esc(c.visual)}"></div>`}
+    <p class="words">${esc(c.text)}</p>
+    <details><summary>${esc(x.from)}</summary><blockquote>${esc(c.source)}</blockquote></details>
+    <div class="n">${esc(x.of(c.n,n))}</div></article>`).join('')}
+  ${done?`<div class="note ${data.status==='approved'?'ok':''}" role="status">${esc(data.status==='approved'?x.thanksOk:x.thanksChanges)}</div>`
+  :data.current?`<form class="panel" id="f" novalidate>
+    <label for="name">${esc(x.yourName)}</label><input id="name" autocomplete="name" value="${esc(draft.name)}">
+    <div class="row" role="group" aria-label="${esc(x.answer)}">
+      <button type="button" class="btn ${mode==='approve'?'':'q'}" data-m="approve" aria-pressed="${mode==='approve'}">${esc(x.right)}</button>
+      <button type="button" class="btn ${mode==='changes'?'':'q'}" data-m="changes" aria-pressed="${mode==='changes'}">${esc(x.changes)}</button>
+    </div>
+    <label for="note">${esc(mode==='changes'?x.what:x.more)}</label>
+    <textarea id="note" rows="4">${esc(draft.note)}</textarea>
+    <div class="row"><button class="btn" type="submit">${esc(mode==='approve'?x.approve:x.send)}</button></div>
+    <p id="err" class="n" role="alert" style="color:var(--red)">${esc(err)}</p>
+  </form>`:''}
+  <p class="n" style="margin-top:24px">${esc(x.private(new Date(data.expiresAt).toLocaleDateString(x.locale,{day:'numeric',month:'long',year:'numeric'})))}</p>`;
+}
+function keep(){const a=document.getElementById('name'),b=document.getElementById('note');if(a)draft.name=a.value;if(b)draft.note=b.value}
+document.addEventListener('click',e=>{
+  const l=e.target.closest('[data-lang]');if(l){keep();setLang(l.dataset.lang);return}
+  const b=e.target.closest('[data-m]');if(b){keep();mode=b.dataset.m;err='';draw()}
+});
+document.addEventListener('submit',async e=>{
+  e.preventDefault();keep();const x=t();
+  if(!draft.name.trim()){err=x.nameNeeded;draw();document.getElementById('name').focus();return}
+  if(mode==='changes'&&!draft.note.trim()){err=x.noteNeeded;draw();document.getElementById('note').focus();return}
+  const btn=e.target.querySelector('[type=submit]');btn.disabled=true;
+  let r;
+  try{r=await fetch('/api/review/'+encodeURIComponent(token),{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({decision:mode,name:draft.name.trim(),note:draft.note})})}catch{}
+  if(r&&r.ok){data.status=(await r.json()).status;err='';draw();window.scrollTo(0,document.body.scrollHeight);return}
+  if(r&&r.status===409){data=null;err='';load();return}       // already answered, or the postcards changed: show the current state
+  err=x.fail;draw();
+});
+load();
+</script>
+</body>
+</html>

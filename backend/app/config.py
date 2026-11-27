@@ -11,6 +11,7 @@ def _default_web_dir() -> str:
         return env
     here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     candidates = [
+        os.path.join(here, "web"),
         "/srv/web",
         os.path.join(here, "..", "web"),
         os.path.join(os.getcwd(), "web"),
