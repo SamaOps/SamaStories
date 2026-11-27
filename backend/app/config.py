@@ -1,6 +1,35 @@
 """Runtime configuration. Every value can be set by environment variable (see .env.example)."""
+import os
 from functools import lru_cache
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+def _default_web_dir() -> str:
+    env = os.environ.get("WEB_DIR")
+    if env and os.path.isdir(env):
+        return env
+    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    candidates = [
+        "/srv/web",
+        os.path.join(here, "..", "web"),
+        os.path.join(os.getcwd(), "web"),
+        os.path.join(os.getcwd(), "..", "web"),
+    ]
+    for c in candidates:
+        if os.path.isdir(c):
+            return os.path.abspath(c)
+    return "/srv/web"
+
+
+def _default_gpu_url() -> str:
+    # Vercel service binding injects GPU_SERVICE_URL; fallback to GPU_URL or local docker service
+    return os.environ.get("GPU_SERVICE_URL") or os.environ.get("GPU_URL") or "http://gpu:8080"
+
+
+def _default_hf_space() -> str:
+    # Vercel service binding injects HF_SPACE_SERVICE_URL; fallback to HF_SPACE
+    return os.environ.get("HF_SPACE_SERVICE_URL") or os.environ.get("HF_SPACE") or ""
 
 
 class Settings(BaseSettings):
@@ -14,7 +43,7 @@ class Settings(BaseSettings):
     session_hours: int = 12
     cookie_secure: bool = True
     signup_code: str = ""                         # required to create an account; empty disables sign-up
-    web_dir: str = "/srv/web"
+    web_dir: str = Field(default_factory=_default_web_dir)
     # Personal mode: one person on their own computer. No sign-in, no writer review links, no Redis/S3/Postgres.
     personal_mode: bool = False
 
@@ -61,9 +90,9 @@ class Settings(BaseSettings):
 
     # GPU backend: "nvidia_flux" (NVIDIA NIM cloud), "local" (gpu/server.py), "hf_space" (hf_space/app.py) or "fake"
     gpu_backend: str = "fake"
-    gpu_url: str = "http://gpu:8080"
+    gpu_url: str = Field(default_factory=_default_gpu_url)
     gpu_token: str = ""
-    hf_space: str = ""                            # e.g. "sama-foundation/letters-gpu"
+    hf_space: str = Field(default_factory=_default_hf_space)                            # e.g. "sama-foundation/letters-gpu"
     hf_token: str = ""
     gpu_timeout_s: float = 900.0
     nvidia_api_key: str = ""

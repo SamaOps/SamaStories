@@ -1,0 +1,42 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "backend": {
+      "root": "backend",
+      "framework": "fastapi",
+      "entrypoint": "main.py",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "gpu",
+          "format": "url",
+          "env": "GPU_SERVICE_URL"
+        },
+        {
+          "type": "service",
+          "service": "hf_space",
+          "format": "url",
+          "env": "HF_SPACE_SERVICE_URL"
+        }
+      ]
+    },
+    "gpu": {
+      "root": "gpu",
+      "framework": "fastapi",
+      "entrypoint": "server.py"
+    },
+    "hf_space": {
+      "root": "hf_space",
+      "runtime": "python",
+      "entrypoint": "app.py"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "backend"
+      }
+    }
+  ]
+}

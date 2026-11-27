@@ -23,7 +23,9 @@ class GPUError(Exception):
 class LocalGPU:
     def __init__(self):
         s = get_settings()
-        self.http = httpx.Client(base_url=s.gpu_url, timeout=s.gpu_timeout_s, headers={"Authorization": f"Bearer {s.gpu_token}"})
+        # Vercel service binding injects GPU_SERVICE_URL dynamically at runtime
+        url = os.environ.get("GPU_SERVICE_URL") or s.gpu_url
+        self.http = httpx.Client(base_url=url, timeout=s.gpu_timeout_s, headers={"Authorization": f"Bearer {s.gpu_token}"})
 
     def _post(self, path: str, data: dict, files: dict) -> bytes:
         try:
@@ -53,7 +55,9 @@ class HFSpaceGPU:
     def __init__(self):
         from gradio_client import Client
         s = get_settings()
-        self.client = Client(s.hf_space, token=s.hf_token or None, verbose=False)
+        # Vercel service binding injects HF_SPACE_SERVICE_URL dynamically at runtime
+        target = os.environ.get("HF_SPACE_SERVICE_URL") or s.hf_space
+        self.client = Client(target, token=s.hf_token or None, verbose=False)
 
     def _tmp(self, data: bytes, suffix: str) -> str:
         f = tempfile.NamedTemporaryFile(delete=False, suffix=suffix)
