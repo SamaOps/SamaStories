@@ -1,0 +1,19 @@
+{
+  "id": "invented-silver-moon",
+  "invented": true,
+  "title": "The silver moon",
+  "audience": "donors",
+  "context": "A student's letter to the unknown person who donated a refurbished laptop.",
+  "sensitivity": "Arjun is a minor. Leave out his surname, school and village.",
+  "letter": "To whoever had this laptop before me,\n\nI don't know your name. The lady from the centre said you gave it so someone else could use it, and that someone is me. I am Arjun, I am in Class 9.\n\nThere is a mark on the lid where a sticker used to be, and one sticker that is still there, a small silver moon. I didn't take it off. I hope you don't mind.\n\nThe battery lasts about two hours, so my sister and I made a timetable. She takes the first hour after dinner for her typing practice and I take the second. Sometimes we argue about the minutes.\n\nI am learning to type in Marathi and English. My Marathi is faster. My English is getting better.\n\nLast week I wrote my first small program. It only prints our names in a box made of stars, but it worked the third time, and my sister clapped.\n\nI wonder sometimes what you used it for. Maybe you also wrote your first program on it.\n\nThank you for not throwing it away.\n\nArjun",
+  "expect": {
+    "facts": [
+      "Class 9",
+      "silver moon",
+      "two hours",
+      "Marathi"
+    ],
+    "must_not_mention": [],
+    "notes": "The laptop may be credited only for what the letter says (typing practice, a first program). No claims about grades or futures."
+  }
+}

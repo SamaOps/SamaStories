@@ -1,0 +1,71 @@
+# Sama Letters to Stories: everything except the GPU runs here.
+#   docker compose up -d                      -> app on http://localhost:8000 (fake GPU unless configured)
+#   docker compose --profile gpu up -d        -> also runs gpu/server.py on this machine's NVIDIA GPU
+x-app: &app
+  build: { context: ., dockerfile: backend/Dockerfile }
+  env_file: .env
+  environment: { AUTO_MIGRATE: "false" }
+  depends_on:
+    db: { condition: service_started }
+    redis: { condition: service_started }
+    minio: { condition: service_started }
+    migrate: { condition: service_completed_successfully }
+  restart: unless-stopped
+
+services:
+  migrate:           # applies database migrations once, before the app starts
+    build: { context: ., dockerfile: backend/Dockerfile }
+    env_file: .env
+    command: ["alembic", "upgrade", "head"]
+    depends_on: [db]
+    restart: on-failure
+
+  api:
+    <<: *app
+    ports: ["8000:8000"]
+
+  worker:            # makes pictures and films; scale with: docker compose up -d --scale worker=2
+    <<: *app
+    command: ["rq", "worker", "media", "--url", "${REDIS_URL:-redis://redis:6379/0}"]
+
+  maintenance:       # deletes expired photos, fails stuck jobs (every 15 minutes)
+    <<: *app
+    command: ["python", "-m", "app.maintenance"]
+
+  db:
+    image: postgres:16
+    environment: { POSTGRES_USER: sama, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-sama}", POSTGRES_DB: sama }
+    volumes: [pgdata:/var/lib/postgresql/data]
+    restart: unless-stopped
+
+  redis:
+    image: redis:7
+    restart: unless-stopped
+
+  minio:             # private S3-compatible storage; swap for AWS S3 / R2 by changing S3_* in .env
+    image: minio/minio:RELEASE.2025-04-22T22-12-26Z
+    command: server /data --console-address ":9001"
+    environment: { MINIO_ROOT_USER: "${S3_ACCESS_KEY:-sama}", MINIO_ROOT_PASSWORD: "${S3_SECRET_KEY:-sama-secret}" }
+    volumes: [miniodata:/data]
+    restart: unless-stopped
+
+  gpu:
+    profiles: ["gpu"]
+    build: { context: gpu }
+    environment: { GPU_TOKEN: "${GPU_TOKEN}", MODEL_SWAP: "1" }
+    volumes: [models:/models]
+    deploy:
+      resources:
+        reservations:
+          devices: [{ driver: nvidia, count: 1, capabilities: [gpu] }]
+    restart: unless-stopped
+
+  ollama:            # free, private language model on this machine: docker compose --profile llm up -d
+    profiles: ["llm"]   # then: docker compose exec ollama ollama pull gemma4   and set OLLAMA_MODEL=gemma4
+    image: ollama/ollama:latest   # pin to the version you test with; Gemma 4 needs a 2026 release
+    volumes: [ollamadata:/root/.ollama]
+    restart: unless-stopped
+    # uncomment to use an NVIDIA GPU:
+    # deploy: { resources: { reservations: { devices: [{ driver: nvidia, count: 1, capabilities: [gpu] }] } } }
+
+volumes: { pgdata: {}, miniodata: {}, models: {}, ollamadata: {} }

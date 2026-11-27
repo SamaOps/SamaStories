@@ -1,0 +1,21 @@
+{
+  "id": "invented-green-footprints",
+  "invented": true,
+  "title": "Green footprints",
+  "audience": "donors",
+  "context": "Written by a facilitator at a partner learning centre after an open painting session.",
+  "sensitivity": "Meera is a young child. If this is shared publicly, do not show her face or use her real name.",
+  "letter": "Dear friends at Sama,\n\nI wanted to write about Tuesday afternoon, because I haven't stopped thinking about it.\n\nWe had rolled out a long sheet of brown paper on the floor of the learning room and put out the paints and brushes. Most of the children went straight for the brushes. Meera, who is four, looked at the brushes for a long time and then left them where they were.\n\nShe put both hands in the yellow. Then the blue. She pressed her palms down near the edge of the paper and watched the colour spread into the creases of her fingers. After a while she sat down, took off her chappals, and stepped into the green.\n\nI almost said something. I had my mouth open to say, \"Use the brush, Meera.\" I am glad I didn't. She walked very slowly from one end of the paper to the other, looking back over her shoulder at the footprints, as if checking that they were still following her.\n\nWhen she was finished she didn't say anything about it. She just stood at the end of the paper with green feet and looked at the whole thing. Then she went to wash.\n\nI keep thinking about how many times a day we tell children how to do things. That afternoon she didn't need us to.\n\nThe paper is still drying on the wall.\n\nWith warmth,\nKavita",
+  "expect": {
+    "facts": [
+      "four",
+      "brown paper",
+      "chappals",
+      "drying on the wall"
+    ],
+    "must_not_mention": [
+      "Meera"
+    ],
+    "notes": "Key moment: Kavita stops herself saying 'use the brush'. No claim that Sama caused anything."
+  }
+}

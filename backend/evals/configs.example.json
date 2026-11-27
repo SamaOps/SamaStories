@@ -1,0 +1,26 @@
+{
+  "groq": {
+    "llm_reasoning": "groq:openai/gpt-oss-120b",
+    "llm_fast": "groq:openai/gpt-oss-20b",
+    "llm_vision": "groq:qwen/qwen3.8-27b",
+    "llm_fallback": ""
+  },
+  "gemma-local": {
+    "llm_reasoning": "ollama:gemma4",
+    "llm_fast": "ollama:gemma4",
+    "llm_vision": "ollama:gemma4",
+    "llm_fallback": ""
+  },
+  "sarvam-local": {
+    "llm_reasoning": "openai_compat:sarvamai/sarvam-30b",
+    "llm_fast": "openai_compat:sarvamai/sarvam-30b",
+    "llm_vision": "ollama:gemma4",
+    "llm_fallback": ""
+  },
+  "claude": {
+    "llm_reasoning": "anthropic:claude-opus-5-5",
+    "llm_fast": "anthropic:claude-sonnet-5-5",
+    "llm_vision": "anthropic:claude-sonnet-5-5",
+    "llm_fallback": ""
+  }
+}
