@@ -33,12 +33,48 @@ def _default_hf_space() -> str:
     return os.environ.get("HF_SPACE_SERVICE_URL") or os.environ.get("HF_SPACE") or ""
 
 
+def _default_database_url() -> str:
+    env = os.environ.get("DATABASE_URL")
+    if env:
+        return env
+    if os.environ.get("VERCEL"):
+        return "sqlite:////tmp/stories.db"
+    return "postgresql+psycopg://sama:sama@db:5432/sama"
+
+
+def _default_storage_backend() -> str:
+    env = os.environ.get("STORAGE_BACKEND")
+    if env:
+        return env
+    if os.environ.get("VERCEL") and not os.environ.get("AWS_ACCESS_KEY_ID") and not os.environ.get("S3_ACCESS_KEY"):
+        return "local"
+    return "s3"
+
+
+def _default_local_storage_dir() -> str:
+    env = os.environ.get("LOCAL_STORAGE_DIR")
+    if env:
+        return env
+    if os.environ.get("VERCEL"):
+        return "/tmp/storage"
+    return "./data"
+
+
+def _default_job_runner() -> str:
+    env = os.environ.get("JOB_RUNNER")
+    if env:
+        return env
+    if os.environ.get("VERCEL") and not os.environ.get("REDIS_URL"):
+        return "thread"
+    return "rq"
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=(".env", "../.env"), extra="ignore")
 
     # core
     app_name: str = "Sama Letters to Stories"
-    database_url: str = "postgresql+psycopg://sama:sama@db:5432/sama"
+    database_url: str = Field(default_factory=_default_database_url)
     redis_url: str = "redis://redis:6379/0"
     secret_key: str = "change-me"                 # signs session cookies
     session_hours: int = 12
@@ -49,8 +85,8 @@ class Settings(BaseSettings):
     personal_mode: bool = False
 
     # storage: "s3" (any S3-compatible service; MinIO in docker-compose) or "local" (a folder, for development)
-    storage_backend: str = "s3"
-    local_storage_dir: str = "./data"
+    storage_backend: str = Field(default_factory=_default_storage_backend)
+    local_storage_dir: str = Field(default_factory=_default_local_storage_dir)
     s3_endpoint: str | None = "http://minio:9000"
     s3_region: str = "us-east-1"
     s3_bucket: str = "sama-stories"
@@ -103,7 +139,7 @@ class Settings(BaseSettings):
 
     # jobs
     inline_jobs: bool = False                     # run jobs in-process, blocking the request (tests only)
-    job_runner: str = "rq"                        # "rq" (Redis worker) or "thread" (background thread in the app, personal mode)
+    job_runner: str = Field(default_factory=_default_job_runner)  # "rq" (Redis worker) or "thread" (background thread in the app, personal mode)
     auto_migrate: bool = True                     # apply database migrations at start-up
     max_image_check_retries: int = 1
 

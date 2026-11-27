@@ -13,12 +13,19 @@ from contextlib import asynccontextmanager
 
 
 def migrate() -> None:
-    """Bring the database to the latest schema (Alembic). Safe to run on every start."""
+    """Bring the database to the latest schema (Alembic or SQLite metadata). Safe to run on every start."""
+    s = get_settings()
+    if s.database_url.startswith("sqlite"):
+        from .db import engine, Base
+        from . import models  # noqa: F401
+        Base.metadata.create_all(engine)
+        return
     from alembic import command
     from alembic.config import Config
     here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     cfg = Config(os.path.join(here, "alembic.ini"))
     cfg.set_main_option("script_location", os.path.join(here, "migrations"))
+    cfg.set_main_option("sqlalchemy.url", s.database_url)
     command.upgrade(cfg, "head")
 
 logging.basicConfig(level=logging.INFO)
@@ -40,9 +47,15 @@ def _fail_orphaned_jobs() -> None:
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     if get_settings().auto_migrate:
-        migrate()
+        try:
+            migrate()
+        except Exception as e:
+            logging.warning("Database migration deferred or failed: %s", e)
     if get_settings().job_runner == "thread":
-        _fail_orphaned_jobs()
+        try:
+            _fail_orphaned_jobs()
+        except Exception as e:
+            logging.warning("Could not fail orphaned jobs: %s", e)
     try:
         storage.ensure_bucket()
     except Exception as e:  # storage may start after the API in docker-compose; requests retry later
@@ -98,3 +111,7 @@ if os.path.isdir(web):
     @app.get("/review/{token}")
     def review_page(token: str):
         return FileResponse(os.path.join(web, "review.html"), headers={"Referrer-Policy": "no-referrer", "Cache-Control": "no-store"})
+else:
+    @app.get("/")
+    def index_fallback():
+        return {"status": "ok", "app": "Sama Letters to Stories"}
